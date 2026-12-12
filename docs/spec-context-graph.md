@@ -43,7 +43,7 @@ valid, and makes it unambiguous what the model saw at every turn.
 
 ### Non-goals (v1)
 
-Multi-user collaboration or sync. Mobile. Images and files as components (v1 is
+Multi-user collaboration, and sync across devices (one machine for now). Mobile. Images and files as components (v1 is
 text only). Providers other than Claude (an adapter interface exists, but there is
 one implementation). Server-side compaction: it rewrites history opaquely, and
 rebase is the user-controlled equivalent.
@@ -105,7 +105,7 @@ CREATE TABLE chat (
   branch_mode           TEXT CHECK (branch_mode IN ('full','clean','merge','rebase')),
   branch_after_event_id TEXT REFERENCES event(id),  -- 'full' only: inherit parent events ≤ this
   status                TEXT NOT NULL DEFAULT 'active'
-                        CHECK (status IN ('active','dormant','merged','archived')),
+                        CHECK (status IN ('active','dormant','archived')),
   created_at TEXT NOT NULL, last_activity_at TEXT NOT NULL
 );
 
@@ -287,7 +287,7 @@ miss on that turn.
 | **Merge** C₁..Cₙ → T | Pending `attach` events in T for the selected components; optional **merge brief** (§5.5) | T's prefix is unchanged (tail append) |
 | **Merge** C₁..Cₙ → ∅ | New chat with `branch_mode=merge`. Preamble is the deduplicated union plus an optional brief | New prefix |
 | **Detach pending** | Delete the pending `attach` event | None (never sent) |
-| **Rebase** T (remove sent context, swap versions, slim down) | New chat with `branch_mode=rebase`, `parent=T`. Preamble is T's active attachments ± changes, plus T's own extracted components (selected). T becomes `merged` | New prefix. The dialog shows the token count before and after |
+| **Rebase** T (remove sent context, swap versions, slim down) | New chat with `branch_mode=rebase`, `parent=T`. Preamble is T's active attachments ± changes, plus T's own extracted components (selected). T keeps its status and position and gets a "rebased into ‹T′›" badge | New prefix. The dialog shows the token count before and after |
 
 Editing a sent user message is a full branch at the event just before it.
 
@@ -387,7 +387,7 @@ is redundant. It must `cite` component ids (I2). Notes use the same mechanism
 │ Canvas                                                   │ Inspector                       │
 │  ╭ Sensor fusion ─────────────────────────╮              │ Lidar driver        ● active    │
 │  │ [Lidar driver ●]──▶[PTP sync ◐]        │              │ 48.2k / 1,000k tok ▓░░░░░░░░    │
-│  │        └──▶[Timestamp jitter ○ +2]     │              │ ▾ Time sync (4)                 │
+│  │        └──▶[Timestamp jitter ↗ +2]     │              │ ▾ Time sync (4)                 │
 │  ╰────────────────────────────────────────╯              │   ◆D Use PTP hw timestamps      │
 │  [Lidar driver] expanded:                                 │   ◆C ≤1 ms skew                 │
 │   ┌ Time sync ──────┐ ┌ Driver API ─────┐                 │   ?Q HW timestamping on NIC?    │
@@ -395,7 +395,7 @@ is redundant. It must `cite` component ids (I2). Notes use the same mechanism
 │   └─────────────────┘ └─────────────────┘                 │ ▸ Inactive (5)                  │
 │                                                           │ [Open transcript]               │
 └───────────────────────────────────────────────────────────┴─────────────────────────────────┘
-● active  ◐ dormant  ○ merged   +2 = pending attachments   ▣ artifact  ? open question
+● active  ◐ dormant  ↗ merged into another chat (badge)  +2 = pending attachments  ▣ artifact  ? open question
 ```
 
 - **Click a chat:** selects it. The Inspector shows its token gauge, grouped
@@ -421,8 +421,10 @@ is redundant. It must `cite` component ids (I2). Notes use the same mechanism
 - **Invalid targets:** read-only (imported) chats, and the source chat itself. These show a no-drop cursor.
 - **Picker defaults:** active, verified components of type `decision`,
   `constraint`, `fact`, `artifact`, open `question`, and open `task` are
-  preselected. `summary` is preselected only when nothing else exists. The
-  picker shows a running token total.
+  preselected. `summary` is preselected only when nothing else exists.
+  Possible duplicates (§7.2) of components the target already has, whether its
+  own, attached or pending, are flagged and not preselected. The picker shows a
+  running token total.
 - **Manual components:** use `kind = manual` and type `fact` by default (the
   user can edit it). The evidence is the selected span, so they are always
   verified.
@@ -474,11 +476,13 @@ Only the expanded nodes render their components.
 |---|---|---|
 | `active` | Default | Normal |
 | `dormant` | Automatic after N idle days (default 7) | Faded |
-| `merged` | Automatic after a merge or rebase. The user can opt out per operation | Collapsed under the target in Lineage view |
 | `archived` | Manual | Hidden. The chat and its components stay searchable |
 
-Collapsing a subtree turns a branch tree into one node that shows counts and
-the union of its topics.
+Merging or rebasing never changes the source chat's status or position, and
+nothing collapses automatically. The source gets a "merged into ‹T›" or
+"rebased into ‹T′›" badge, and the derived edge (§3.1) is drawn. Collapsing a
+subtree is a manual action only: it turns a branch tree into one node that shows
+counts and the union of its topics.
 
 ### 7.2 Semantic layer
 
@@ -643,9 +647,14 @@ after each step.
 | The canvas becomes the new clutter | LOD, collapse, auto-dormant, triage list, and the open-loops panel. Measure the time it takes to find a known chat |
 | Imported history formats change | A defensive parser, plus `--debug` inspection (already in the repo) |
 
-## 14. Open questions
+## 14. Decisions and open questions
 
-1. Single machine only, or sync across devices? This spec assumes single-machine, local SQLite.
-2. Claude only in v1? This spec assumes yes, behind an adapter interface.
-3. After a merge, should source chats auto-set to `merged` (collapsed)? This spec assumes yes, with an opt-out per operation.
+Settled (2026-12-12):
+
+1. One machine for now: local SQLite, no sync.
+2. Claude only in v1, behind the adapter interface.
+3. No automatic collapse after a merge or rebase (§7.1). Source chats stay where they are, with a badge.
+
+Still open:
+
 4. A sample claude.ai export is needed to settle whether branch structure is present (§9).
