@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Context Graph mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#130a17;--top:#180e1d;--pan:#1d1224;--card:#24162d;--card2:#2b1b35;--ln:rgba(246,238,248,.09);--ln2:rgba(246,238,248,.17);--ink:#f6eef8;--mut:#b9a8c8;--dim:#8d7c9c;--rose:#ff8fa3;--dusk:#8f7aa8;
+--D:#ff8fa3;--C:#d9adff;--F:#a9c4ff;--A:#88d3d8;--Q:#ffb38a;--T:#ffb38a;--S:#9b87b5}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.app{display:grid;grid-template-rows:52px 1fr;height:100vh;overflow:hidden}
+.top{display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--top);border-bottom:1px solid var(--ln)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-right:4px}
+.ws{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--ln2);border-radius:8px;color:var(--mut)}
+.ws b{color:var(--ink);font-weight:600}
+.seg{display:flex;padding:3px;border-radius:9px;background:#120a16;border:1px solid var(--ln)}
+.seg button{padding:5px 12px;border-radius:7px;color:var(--mut);font-weight:500}
+.seg button.on{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ln2)}
+.search{display:flex;align-items:center;gap:8px;width:330px;padding:7px 10px;border-radius:8px;background:#120a16;border:1px solid var(--ln);color:var(--dim)}
+.search span{flex:1}
+kbd{font:11px Inter,sans-serif;padding:1px 6px;border-radius:5px;border:1px solid var(--ln2);color:var(--mut)}
+.sp{flex:1}
+.tb{display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:8px;color:var(--mut);font-weight:500}
+.tb.on{background:var(--card2);color:var(--ink)}
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:18px;padding:0 5px;border-radius:9px;background:var(--Q);color:#1a0f1f;font-size:11px;font-weight:700}
+.pri{padding:7px 13px;border-radius:8px;background:var(--rose);color:#1a0f1f;font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 384px;min-height:0}
+.main.three{grid-template-columns:minmax(0,1fr) 500px 384px}
+.main.wide{grid-template-columns:minmax(0,1fr) 440px}
+.main.full{grid-template-columns:minmax(0,1fr)}
+.cv{position:relative;overflow:hidden;background-color:var(--bg);background-image:radial-gradient(rgba(246,238,248,.075) 1px,transparent 1.3px);background-size:22px 22px}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.hull{position:absolute;border-radius:20px;border:1px dashed rgba(170,148,200,.42);background:rgba(143,122,168,.065)}
+.hull b{position:absolute;left:16px;top:10px;font-weight:600;color:var(--mut);font-size:12px}
+.hull b i{font-style:normal;color:var(--dim);font-weight:500}
+.edges{position:absolute;left:0;top:0;overflow:visible}
+.edges path{fill:none;stroke-width:1.6}
+.e-branch{stroke:#a593b8}
+.e-merge{stroke:var(--rose);stroke-dasharray:6 5}
+.e-rebase{stroke:#c8b6d8;stroke-dasharray:1.5 5;stroke-linecap:round;stroke-width:2.2!important}
+.e-sim{stroke:rgba(201,182,216,.35);stroke-dasharray:3 5}
+.el{position:absolute;transform:translate(-50%,-50%);padding:1px 7px;border-radius:9px;background:var(--bg);border:1px solid var(--ln);font-size:11px;color:var(--mut);white-space:nowrap}
+.el.m{color:var(--rose);border-color:rgba(255,143,163,.35)}
+.node{position:absolute;width:204px;min-height:64px;padding:10px 12px 9px;border-radius:11px;background:var(--card);border:1px solid var(--ln2);box-shadow:0 8px 22px rgba(0,0,0,.38)}
+.node .t{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden}
+.node .t span{overflow:hidden;text-overflow:ellipsis}
+.node .m{display:flex;align-items:center;gap:8px;margin-top:5px;color:var(--mut);font-size:11.5px;white-space:nowrap}
+.node.dorm{opacity:.5}
+.node.imp{border-style:dashed;background:rgba(36,22,45,.75)}
+.node.sel{box-shadow:0 0 0 2px var(--rose),0 10px 26px rgba(0,0,0,.45)}
+.node.tgt{box-shadow:0 0 0 2px var(--rose),0 0 0 8px rgba(255,143,163,.16),0 10px 26px rgba(0,0,0,.45)}
+.node.hl{box-shadow:0 0 0 2px var(--Q),0 10px 26px rgba(0,0,0,.45)}
+.sd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--rose)}
+.sd.dorm{background:none;box-shadow:inset 0 0 0 1.6px var(--dusk)}
+.sd.imp{background:none;border:1.5px dashed var(--mut)}
+.ol{display:inline-flex;align-items:center;gap:4px;color:var(--Q)}
+.ol:before{content:"";width:6px;height:6px;border-radius:50%;border:1.5px solid var(--Q)}
+.pend{margin-left:auto;padding:0 7px;border-radius:9px;background:var(--rose);color:#1a0f1f;font-weight:700;font-size:11px}
+.tag{padding:0 6px;border-radius:6px;border:1px solid var(--ln2);color:var(--mut);font-size:10.5px}
+.big{width:560px;padding:14px 14px 12px}
+.big .hd{display:flex;align-items:center;gap:8px}
+.big .hd b{font-size:15px}
+.big .hd .m2{margin-left:auto;color:var(--mut);font-size:12px}
+.gauge{height:6px;border-radius:4px;background:rgba(246,238,248,.08);overflow:hidden;display:flex}
+.gauge i{display:block;height:100%;background:var(--rose)}
+.gauge i.p{background:repeating-linear-gradient(135deg,var(--rose) 0 3px,rgba(255,143,163,.35) 3px 6px)}
+.grps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.grp{border:1px solid var(--ln2);border-radius:10px;padding:9px;background:rgba(19,10,23,.45)}
+.grp.wide{grid-column:span 2}
+.grp .gh{display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:7px}
+.grp .gh small{margin-left:auto;color:var(--dim);font-weight:500;font-size:11px}
+.grp.hole{border-style:dashed;border-color:rgba(255,143,163,.55);background:rgba(255,143,163,.04)}
+.grp.hole>*{opacity:.28}
+.chips{display:flex;flex-direction:column;gap:5px}
+.chip{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:8px;background:rgba(246,238,248,.045);border:1px solid var(--ln)}
+.chip .ct{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .tk{color:var(--dim);font-size:11px;font-variant-numeric:tabular-nums}
+.chip.sel{border-color:var(--rose);box-shadow:0 0 0 1px var(--rose)}
+.ty{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;font:700 10.5px Inter,sans-serif;color:#1a0f1f;font-style:normal}
+.ty.D{background:var(--D)}.ty.C{background:var(--C)}.ty.F{background:var(--F)}.ty.A{background:var(--A)}.ty.Q{background:var(--Q)}.ty.T{background:var(--T)}.ty.S{background:var(--S)}
+.flag{padding:0 6px;border-radius:6px;font-size:10.5px;white-space:nowrap;border:1px solid rgba(255,179,138,.4);color:var(--Q)}
+.flag.r{border-color:rgba(255,143,163,.45);color:var(--rose)}
+.inact{display:flex;align-items:center;gap:6px;margin-top:10px;color:var(--dim);font-size:12px}
+.zoom{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:2px;padding:4px;border-radius:10px;background:var(--pan);border:1px solid var(--ln2)}
+.zoom button{width:30px;height:28px;border-radius:7px;color:var(--mut);font-size:15px}
+.zoom span{padding:0 8px;color:var(--mut);font-size:12px}
+.mini{position:absolute;right:14px;bottom:14px;width:168px;height:118px;border-radius:10px;background:var(--pan);border:1px solid var(--ln2);overflow:hidden}
+.mini i{position:absolute;width:17px;height:6px;border-radius:2px;background:rgba(246,238,248,.32)}
+.mini i.s{background:var(--rose)}
+.mini b{position:absolute;border:1.5px solid rgba(255,143,163,.8);border-radius:4px}
+.insp{border-left:1px solid var(--ln);background:var(--pan);overflow:hidden;padding:16px 16px 12px;display:flex;flex-direction:column;gap:14px;min-height:0}
+.ih{display:flex;align-items:flex-start;gap:8px}
+.ih h2{margin:0;font-size:16px;line-height:1.3;font-weight:650}
+.ih .st{margin-left:auto;display:flex;align-items:center;gap:6px;padding:2px 8px;border-radius:9px;border:1px solid var(--ln2);color:var(--mut);font-size:11.5px;white-space:nowrap}
+.sub{color:var(--mut);font-size:12px}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11.5px}
+.lbl{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;margin-bottom:6px}
+.lbl b{color:var(--ink);font-weight:600}
+.sec{border-top:1px solid var(--ln);padding-top:12px}
+.sec h3{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--mut);display:flex;align-items:center;gap:8px}
+.sec h3 .seg{margin-left:auto}
+.sec h3 .seg button{padding:2px 8px;font-size:11.5px}
+.row{display:flex;align-items:center;gap:8px;padding:5px 0}
+.row .ct{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tk{color:var(--dim);font-size:11.5px;font-variant-numeric:tabular-nums}
+.gt{display:flex;align-items:center;gap:6px;padding:4px 0;font-weight:600}
+.gt small{color:var(--dim);font-weight:500;margin-left:auto}
+.car{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--mut)}
+.car.r{border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:5px solid var(--mut);border-right:0}
+.btns{display:flex;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--ln)}
+.btn{padding:7px 12px;border-radius:8px;border:1px solid var(--ln2);font-weight:500}
+.btn.p{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600}
+.btn.g{color:var(--mut)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat div{padding:10px;border-radius:10px;background:var(--card);border:1px solid var(--ln)}
+.stat b{display:block;font-size:20px;font-weight:600;line-height:1.2}
+.stat span{color:var(--mut);font-size:11.5px}
+.bar{display:flex;height:8px;border-radius:5px;overflow:hidden;gap:2px}
+.bar i{display:block}
+.leg{display:flex;gap:12px;margin-top:6px;color:var(--mut);font-size:11.5px}
+.leg span{display:flex;align-items:center;gap:5px}
+.tr{position:relative;display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--ln);background:#160c1a}
+.trh{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--ln)}
+.trh b{font-size:14px}
+.crumb{color:var(--dim)}
+.msgs{flex:1;overflow:hidden;padding:16px 22px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:100%}
+.msg .who{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:11.5px;margin-bottom:4px}
+.msg .who b{color:var(--ink);font-weight:600}
+.msg .bd{padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--ln);line-height:1.55}
+.msg.u .bd{background:#2a1a33}
+.msg .bd p{margin:0 0 6px}.msg .bd p:last-child{margin:0}
+mark{background:rgba(255,143,163,.22);color:var(--ink);border-bottom:2px solid var(--rose);padding:0 1px;border-radius:2px}
+code{font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:1px 4px;border-radius:4px;background:rgba(246,238,248,.08)}
+.att{display:flex;flex-direction:column;gap:6px;padding:9px 11px;border-radius:10px;border:1px dashed var(--ln2);color:var(--mut);font-size:12px}
+.att .chip{color:var(--ink)}
+.comp{border-top:1px solid var(--ln);padding:12px 18px 16px;display:flex;flex-direction:column;gap:10px;background:#170d1c}
+.tray{display:flex;flex-direction:column;gap:7px;padding:10px 12px;border-radius:10px;background:rgba(255,143,163,.06);border:1px solid rgba(255,143,163,.35)}
+.tray .th{display:flex;align-items:center;gap:8px;font-weight:600}
+.tray .th small{margin-left:auto;color:var(--mut);font-weight:500}
+.tray .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.x{color:var(--dim);font-size:14px;line-height:1;padding:0 2px}
+.input{min-height:64px;padding:11px 12px;border-radius:10px;background:var(--card);border:1px solid var(--ln2);font-size:13.5px}
+.ctl{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px}
+.toast{position:absolute;left:22px;bottom:274px;display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:10px;background:#2d1d37;border:1px solid var(--ln2);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast b{color:var(--rose)}
+.ov{position:fixed;inset:52px 0 0 0;background:rgba(10,5,12,.62);display:grid;place-items:center;z-index:5}
+.dlg{width:820px;border-radius:14px;background:var(--pan);border:1px solid var(--ln2);box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.dlg.sm{width:620px}
+.dh{padding:18px 20px 12px}
+.dh h2{margin:0 0 4px;font-size:17px;font-weight:650}
+.db{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:0;border-top:1px solid var(--ln)}
+.dl{padding:14px 20px;display:flex;flex-direction:column;gap:12px;border-right:1px solid var(--ln)}
+.dr{padding:14px 18px;display:flex;flex-direction:column;gap:12px;background:#1a1020}
+.cb{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:8px}
+.cb.on{background:rgba(246,238,248,.04)}
+.box{flex:none;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--mut);display:grid;place-items:center}
+.box.on{background:var(--rose);border-color:var(--rose)}
+.box.on:after{content:"";width:8px;height:4px;border-left:2px solid #1a0f1f;border-bottom:2px solid #1a0f1f;transform:translateY(-1px) rotate(-45deg)}
+.cb .ct{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb .tk{color:var(--dim);font-size:11.5px}
+.gl{color:var(--mut);font-size:12px;font-weight:600;display:flex;gap:6px;align-items:center}
+.gl small{color:var(--dim);font-weight:500}
+.df{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--ln)}
+.big2{font-size:22px;font-weight:600}
+.drop{position:absolute;padding:7px 12px;border-radius:10px;background:var(--rose);color:#1a0f1f;font-weight:600;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.drop span{font-weight:500}
+.ghost{position:absolute;transform:rotate(-2.5deg);opacity:.94;box-shadow:0 18px 40px rgba(0,0,0,.55);background:var(--card2)!important;border-color:var(--rose)!important}
+.cursor{position:absolute;width:22px;height:22px}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;padding:10px 12px;border-bottom:1px solid var(--ln2)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--ln);white-space:nowrap}
+.tbl td.n{font-variant-numeric:tabular-nums;color:var(--mut)}
+.tbl tr.on td{background:rgba(255,143,163,.06)}
+.page{padding:18px 22px;overflow:hidden;display:flex;flex-direction:column;gap:14px}
+.ph{display:flex;align-items:center;gap:12px}
+.ph h1{margin:0;font-size:19px;font-weight:650}
+.chipf{padding:5px 10px;border-radius:8px;border:1px solid var(--ln2);color:var(--mut)}
+.chipf.on{border-color:var(--rose);color:var(--ink)}
+.bulk{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(255,143,163,.08);border:1px solid rgba(255,143,163,.35)}
+.lib{display:grid;grid-template-columns:300px minmax(0,1fr) 380px;min-height:0;height:100%}
+.lib>div{min-height:0;overflow:hidden}
+.nl{border-right:1px solid var(--ln);padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--pan)}
+.ni{padding:10px 12px;border-radius:10px;border:1px solid var(--ln)}
+.ni.on{border-color:var(--rose);background:rgba(255,143,163,.06)}
+.ni b{display:block;font-weight:600}
+.nv{padding:24px 34px;display:flex;flex-direction:column;gap:12px}
+.nv h1{margin:0;font-size:22px;font-weight:650}
+.nv ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:14px}
+.nv sup{color:var(--rose);font-weight:600;font-size:10.5px}
+.src{border-left:1px solid var(--ln);padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--pan)}
+.sci{display:flex;gap:10px;padding:9px 10px;border-radius:10px;background:var(--card);border:1px solid var(--ln)}
+.sci .n{color:var(--rose);font-weight:700}
+pre.fm{margin:0;padding:12px;border-radius:10px;background:#120a16;border:1px solid var(--ln);font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.55;color:#e8dcef;white-space:pre}
+.ev{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:9px;background:var(--card);border:1px solid var(--ln)}
+.ev q{font-style:italic;border-left:2px solid var(--rose);padding-left:8px;quotes:none}
+.ev .sub{display:flex;justify-content:space-between}
+.olg{display:flex;flex-direction:column;gap:6px}
+.oli{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;background:var(--card);border:1px solid var(--ln)}
+.oli .ct{flex:1}
+.age{color:var(--dim);font-size:11.5px;font-variant-numeric:tabular-nums}
+.lnk{color:var(--rose);font-size:11.5px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const S = (location.hash.slice(1) || 'overview');
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+// ---------- sample data ----------
+const N = {
+  n1:{t:'Lidar driver bring-up',tok:'48.2k',open:2},
+  n2:{t:'PTP time sync',tok:'31.5k',open:1},
+  n3:{t:'Timestamp jitter debug',tok:'22.1k',st:'dorm'},
+  n4:{t:'Fusion EKF tuning',tok:'64.9k',open:2},
+  n5:{t:'IMU noise model',tok:'9.8k'},
+  n6:{t:'MPC controller design',tok:'88.0k',open:1},
+  n7:{t:'Obstacle cost terms',tok:'40.2k'},
+  n8:{t:'Solver choice: OSQP vs acados',tok:'19.7k',st:'dorm'},
+  n9:{t:'Planner–controller interface',tok:'21.3k'},
+  n10:{t:'Interface spec (rebased)',tok:'14.6k'},
+  n11:{t:'Telemetry schema',tok:'27.3k'},
+  n12:{t:'ROS 2 bag to Parquet',tok:'15.8k'},
+  n13:{t:'Downsampling policy',tok:'11.2k',open:1,pend:2},
+  n14:{t:'Fleet dashboard ideas',tok:'7.4k',st:'imp'},
+};
+const EDGES = [['n1','n2','branch'],['n1','n3','branch'],['n1','n4','merge'],['n4','n5','branch'],
+  ['n6','n7','branch'],['n6','n8','branch'],['n7','n9','merge'],['n8','n9','merge'],['n9','n10','rebase'],
+  ['n14','n11','merge'],['n11','n12','branch'],['n11','n13','branch']];
+const X=[40,330,620,910];
+const row=(c,r)=>20+c*300+40+r*84;
+const OVER = {n1:[X[0],row(0,1)],n2:[X[1],row(0,0)],n3:[X[1],row(0,2)],n4:[X[2],row(0,1)],n5:[X[3],row(0,1)],
+  n6:[X[0],row(1,1)],n7:[X[1],row(1,0)],n8:[X[1],row(1,2)],n9:[X[2],row(1,1)],n10:[X[3],row(1,1)],
+  n14:[X[0],row(2,1)],n11:[X[1],row(2,1)],n12:[X[2],row(2,0)],n13:[X[2],row(2,2)]};
+const HULLS_OVER = [[20,20,1120,280,'Sensor fusion','5 chats'],[20,320,1120,280,'Motion planning','5 chats'],[20,620,1120,280,'Fleet telemetry','4 chats']];
+const FOCUS = {n1:[40,64],n2:[656,64],n3:[656,164],n4:[656,330],n5:[900,330],n7:[300,646],n6:[40,700]};
+const HULLS_FOCUS = [[18,18,1100,560,'Sensor fusion','5 chats'],[18,610,1100,300,'Motion planning','5 chats']];
+const TOPIC = {n1:[70,230],n2:[250,110],n3:[330,250],n4:[640,140],n5:[760,250],
+  n6:[80,560],n7:[300,470],n8:[120,690],n9:[400,690],n10:[450,560],
+  n11:[760,560],n12:[880,670],n13:[760,740],n14:[860,450]};
+const HULLS_TOPIC = [[40,70,520,270,'Time synchronization','3 chats · 36 components'],[600,90,420,250,'State estimation','2 chats · 20 components'],
+  [40,420,640,380,'Control','5 chats · 63 components'],[720,400,400,420,'Data pipeline','4 chats · 26 components']];
+
+const COMP = {
+ time:[['D','Use PTP hardware timestamps',214],['C','≤ 1 ms lidar–IMU skew',96],['Q','Does the NIC support hardware timestamping?',71],['F','NTP measured 4–8 ms skew on target',118]],
+ drv:[['A','packet_parser.cpp',612],['D','Publish PointCloud2 at 10 Hz',88,'superseded in Fusion EKF tuning'],['F','Vendor SDK needs jumbo frames (MTU 9000)',77]],
+ mnt:[['C','Lidar-to-base transform from CAD, ±2 mm',64],['T','Re-run extrinsic calibration after bracket swap',58]],
+};
+
+// ---------- small builders ----------
+const ty = t => `<i class="ty ${t}">${t}</i>`;
+const chip = (c, cls='') => `<div class="chip ${cls}">${ty(c[0])}<span class="ct">${esc(c[1])}</span>${c[3]?`<span class="flag r">${esc(c[3])}</span>`:''}${c[2]?`<span class="tk">${c[2]}</span>`:''}</div>`;
+const sdot = st => `<i class="sd ${st||''}"></i>`;
+const icoSearch = `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.8"/><path d="M10.6 10.6 14 14"/></svg>`;
+const brand = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 7 L12 17 L18 7" stroke="#8f7aa8" stroke-width="1.8"/><circle cx="6" cy="7" r="3.2" fill="#ff8fa3"/><circle cx="18" cy="7" r="3.2" fill="#f6eef8"/><circle cx="12" cy="17" r="3.2" fill="#f6eef8"/></svg>`;
+const cursor = (x,y) => `<svg class="cursor" style="left:${x}px;top:${y}px" viewBox="0 0 24 24"><path d="M4 2 L4 19 L8.5 14.6 L11.6 21.6 L14.6 20.3 L11.6 13.4 L18 13.4 Z" fill="#fff" stroke="#130a17" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+
+function top(view){
+  return `<header class="top">
+  <div class="brand">${brand}Context Graph</div>
+  <button class="ws"><b>Robotics</b><i class="car"></i></button>
+  <div class="seg"><button class="${view==='lineage'?'on':''}">Lineage</button><button class="${view==='topic'?'on':''}">Topic</button></div>
+  <div class="search">${icoSearch}<span>Search chats, components, notes</span><kbd>⌘K</kbd></div>
+  <div class="sp"></div>
+  <button class="tb ${S==='openloops'?'on':''}">Open loops <b class="cnt">7</b></button>
+  <button class="tb ${S==='triage'?'on':''}">Triage</button>
+  <button class="tb ${S==='library'?'on':''}">Library</button>
+  <button class="pri">New chat</button>
+  </header>`;
+}
+
+function node(id, pos, o={}){
+  const n=N[id]; const [x,y]=pos;
+  const cls=['node', n.st==='dorm'?'dorm':'', n.st==='imp'?'imp':'', o.sel?'sel':'', o.tgt?'tgt':'', o.hl?'hl':''].join(' ');
+  const meta = [`<span>${n.tok} tok</span>`];
+  if(n.open) meta.push(`<span class="ol">${n.open} open</span>`);
+  if(n.st==='imp') meta.push(`<span class="tag">imported · read-only</span>`);
+  if(n.st==='dorm') meta.push(`<span>dormant</span>`);
+  if(o.badge) meta.push(`<span class="tag">${o.badge}</span>`);
+  if(n.pend) meta.push(`<span class="pend">+${n.pend}</span>`);
+  return `<div class="${cls}" style="left:${x}px;top:${y}px"><div class="t">${sdot(n.st)}<span>${esc(n.t)}</span></div><div class="m">${meta.join('')}</div></div>`;
+}
+
+function edgesSvg(pos, sizes, list, w, h){
+  let p='', labels='';
+  for(const [a,b,k] of list){
+    if(!pos[a]||!pos[b]) continue;
+    const [ax,ay]=pos[a],[bx,by]=pos[b];
+    const aw=(sizes[a]||[204,64])[0], ah=(sizes[a]||[204,64])[1];
+    const bh=(sizes[b]||[204,64])[1];
+    const sx=ax+aw, sy=ay+Math.min(ah,64)/2, tx=bx-2, ty2=by+Math.min(bh,64)/2;
+    const dx=Math.max(36,(tx-sx)/2);
+    p+=`<path class="e-${k}" d="M${sx} ${sy} C${sx+dx} ${sy},${tx-dx} ${ty2},${tx} ${ty2}" marker-end="url(#m-${k})"/>`;
+    if(k!=='branch'){ const mx=(sx+tx)/2, my=(sy+ty2)/2; labels+=`<div class="el ${k==='merge'?'m':''}" style="left:${mx}px;top:${my}px">${k==='merge'?'merged':'rebased'}</div>`; }
+  }
+  const mk=(id,c)=>`<marker id="m-${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="${c}"/></marker>`;
+  return `<svg class="edges" width="${w}" height="${h}"><defs>${mk('branch','#a593b8')}${mk('merge','#ff8fa3')}${mk('rebase','#c8b6d8')}</defs>${p}</svg>${labels}`;
+}
+
+function hulls(list){ return list.map(([x,y,w,h,t,s])=>`<div class="hull" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><b>${t} <i>· ${s}</i></b></div>`).join(''); }
+
+function zoomCtl(z){ return `<div class="zoom"><button>−</button><span>${z}%</span><button>+</button><button style="width:auto;padding:0 9px;font-size:12px">Fit</button></div>`; }
+function mini(sel){
+  const pts=Object.entries(OVER).map(([id,[x,y]])=>`<i class="${id===sel?'s':''}" style="left:${8+x*0.13}px;top:${6+y*0.115}px"></i>`).join('');
+  return `<div class="mini">${pts}<b style="left:5px;top:4px;width:${S==='overview'||S==='openloops'?156:104}px;height:${S==='overview'||S==='openloops'?108:62}px"></b></div>`;
+}
+
+function groupHtml(key, title, cls=''){
+  const list=COMP[key]; const tot=list.reduce((a,c)=>a+c[2],0);
+  return `<div class="grp ${cls}"><div class="gh">${title}<small>${list.length} · ${tot.toLocaleString('en-US')} tok</small></div><div class="chips">${list.map(c=>chip(c, (S==='component' && c[1].startsWith('Use PTP'))?'sel':'')).join('')}</div></div>`;
+}
+
+function bigNode(pos, o={}){
+  const [x,y]=pos;
+  return `<div class="node big sel" style="left:${x}px;top:${y}px">
+   <div class="hd">${sdot()}<b>Lidar driver bring-up</b><span class="m2">48.2k / 1,000k tok</span></div>
+   <div class="gauge" style="margin-top:9px"><i style="width:4.8%"></i></div>
+   <div class="grps">${groupHtml('time','Time sync', o.dragging?'hole':'')}${groupHtml('mnt','Mounting')}${groupHtml('drv','Driver API','wide')}</div>
+   <div class="inact"><i class="car r"></i>Inactive (7): 3 superseded · 3 resolved · 1 unverified</div>
+  </div>`;
+}
+
+function canvasOverview(o={}){
+  const s=0.86; const nodes=Object.keys(OVER).map(id=>node(id,OVER[id],{sel:o.sel===id, hl:o.hl&&o.hl.includes(id)})).join('');
+  return `<section class="cv"><div class="world" style="transform:translate(10px,4px) scale(${s})">${hulls(HULLS_OVER)}${edgesSvg(OVER,{},EDGES,1100,940)}${nodes}</div>${zoomCtl(86)}${mini(o.sel)}</section>`;
+}
+
+function canvasFocus(o={}){
+  const sizes={n1:[560,64]};
+  const others=['n2','n3','n4','n5','n6','n7'].map(id=>node(id,FOCUS[id],{tgt:o.tgt===id})).join('');
+  let extra='';
+  if(o.drag){
+    extra += `<div class="drop" style="left:646px;top:282px">Attach 4 components <span>· +499 tok (est) · 1 possible duplicate</span></div>`;
+    extra += `<div class="grp ghost" style="left:770px;top:372px;width:262px">${COMP.time.length?`<div class="gh">Time sync<small>4 · 499 tok</small></div><div class="chips">${COMP.time.map(c=>chip(c)).join('')}</div>`:''}</div>`;
+    extra += cursor(792,384);
+  }
+  const t = o.tx||0, sc=o.s||1;
+  return `<section class="cv"><div class="world" style="transform:translate(${t}px,0) scale(${sc})">${hulls(HULLS_FOCUS)}${edgesSvg(FOCUS,sizes,EDGES,1200,950)}${bigNode(FOCUS.n1,{dragging:o.drag})}${others}${extra}</div>${zoomCtl(Math.round(100*sc))}${S==='component'?'':mini('n1')}</section>`;
+}
+
+function canvasTopic(){
+  const sim=[['n1','n4',0.81],['n5','n10',0.58],['n9','n11',0.55]];
+  let p='';
+  const c=id=>{const [x,y]=TOPIC[id];return [x+102,y+32]};
+  for(const [a,b,w] of sim){const [x1,y1]=c(a),[x2,y2]=c(b);p+=`<path class="e-sim" d="M${x1} ${y1} L${x2} ${y2}"/>`;}
+  const lab=sim.map(([a,b,w])=>{const [x1,y1]=c(a),[x2,y2]=c(b);return `<div class="el ${a==='n1'?'m':''}" style="left:${(x1+x2)/2}px;top:${(y1+y2)/2}px">${a==='n1'?'0.81 · 2 possible duplicates':w.toFixed(2)}</div>`}).join('');
+  const nodes=Object.keys(TOPIC).map(id=>node(id,TOPIC[id],{sel:id==='n2'})).join('');
+  const hl=HULLS_TOPIC.map(([x,y,w,h,t,s])=>`<div class="hull" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:80px"><b style="left:50%;transform:translateX(-50%);top:12px;white-space:nowrap">${t} <i>· ${s}</i></b></div>`).join('');
+  return `<section class="cv"><div class="world" style="transform:translate(0px,-30px) scale(0.92)">${hl}<svg class="edges" width="1100" height="900">${p}</svg>${lab}${nodes}</div>${zoomCtl(92)}${mini('n2')}</section>`;
+}
+
+// ---------- inspectors ----------
+function inspWorkspace(){
+  return `<aside class="insp">
+   <div class="ih"><div><h2>Robotics</h2><div class="sub">Workspace · one SQLite file on this machine</div></div></div>
+   <div class="stat"><div><b>14</b><span>chats</span></div><div><b>145</b><span>components</span></div><div><b>422k</b><span>tokens in chats</span></div></div>
+   <div class="sec"><h3>Status</h3>
+     <div class="bar"><i style="width:78.6%;background:var(--rose)"></i><i style="width:14.3%;background:var(--dusk)"></i><i style="width:7.1%;background:repeating-linear-gradient(90deg,#b9a8c8 0 3px,transparent 3px 6px)"></i></div>
+     <div class="leg"><span>${sdot()}11 active</span><span>${sdot('dorm')}2 dormant</span><span>${sdot('imp')}1 imported</span></div></div>
+   <div class="sec"><h3>Open loops <span class="cnt">7</span><span class="lnk" style="margin-left:auto">View all</span></h3>
+     <div class="row">${ty('Q')}<span class="ct">Horizon 20 vs 30 steps at 50 Hz?</span><span class="age">15 d</span></div>
+     <div class="row">${ty('Q')}<span class="ct">Does the NIC support hardware timestamping?</span><span class="age">12 d</span></div>
+     <div class="row">${ty('T')}<span class="ct">Re-run extrinsic calibration after bracket swap</span><span class="age">9 d</span></div></div>
+   <div class="sec"><h3>Needs a look</h3>
+     <div class="row"><span class="flag r">superseded elsewhere</span><span class="ct">Publish PointCloud2 at 10 Hz</span><span class="age">1</span></div>
+     <div class="row"><span class="flag">possible duplicates</span><span class="ct">Time synchronization cluster</span><span class="age">2</span></div>
+     <div class="row"><span class="flag r">pending</span><span class="ct">Downsampling policy</span><span class="age">2</span></div></div>
+   <div class="btns"><button class="btn">Triage</button><button class="btn">Distill cluster…</button></div>
+  </aside>`;
+}
+
+function inspChat(){
+  const g=(title,key)=>{const l=COMP[key];const tot=l.reduce((a,c)=>a+c[2],0);return `<div class="gt"><i class="car"></i>${title}<small>${l.length} · ${tot.toLocaleString('en-US')} tok</small></div>${l.map(c=>`<div class="row" style="padding-left:14px">${ty(c[0])}<span class="ct">${esc(c[1])}</span>${c[3]?'<span class="flag r">superseded</span>':''}<span class="tk">${c[2]}</span></div>`).join('')}`};
+  return `<aside class="insp">
+   <div class="ih"><div><h2>Lidar driver bring-up</h2><div class="sub mono">claude-opus-5-5 · effort medium</div></div><span class="st">${sdot()}active</span></div>
+   <div><div class="lbl"><span>Context</span><span><b>48.2k</b> / 1,000k tokens</span></div><div class="gauge"><i style="width:4.8%"></i></div>
+   <div class="sub" style="margin-top:6px">Last turn: 45.1k read from cache · 3.1k new</div></div>
+   <div class="sec"><h3>Components · 9 active<span class="seg"><button class="on">Topic</button><button>Type</button><button>Order</button></span></h3>
+   ${g('Time sync','time')}${g('Driver API','drv')}${g('Mounting','mnt')}
+   <div class="gt" style="color:var(--dim)"><i class="car r"></i>Inactive<small>7</small></div></div>
+   <div class="sec"><h3>Lineage</h3><div class="sub">Branched into PTP time sync, Timestamp jitter debug · merged into Fusion EKF tuning</div></div>
+   <div class="btns"><button class="btn p">Open transcript</button><button class="btn">Branch…</button><button class="btn">Distill…</button></div>
+  </aside>`;
+}
+
+function inspComponent(){
+  return `<aside class="insp">
+   <div class="sub">Lidar driver bring-up › Time sync</div>
+   <div class="ih"><div style="display:flex;gap:9px;align-items:flex-start">${ty('D')}<div><h2>Use PTP hardware timestamps</h2><div class="sub">Decision · v2 · 214 tok</div></div></div><span class="st" style="color:var(--rose);border-color:rgba(255,143,163,.4)">verified</span></div>
+   <div style="font-size:13.5px;line-height:1.55">Sync lidar and IMU clocks with PTP (IEEE 1588) using NIC hardware timestamps. Rationale: the EKF needs ≤ 1 ms skew; NTP measured 4–8 ms on target.</div>
+   <div class="sec"><h3>Evidence · 2 spans</h3>
+    <div class="ev"><div class="sub"><span>msg 13 · assistant</span><span class="mono">chars 87–161</span></div><q>PTP (IEEE 1588) with hardware timestamping typically holds well under 1 ms</q></div>
+    <div class="ev" style="margin-top:6px"><div class="sub"><span>msg 14 · you</span><span class="mono">chars 4–35</span></div><q>go with PTP hardware timestamps</q></div></div>
+   <div class="sec"><h3>Versions</h3>
+    <div class="row"><span class="tag">v2</span><span class="ct">Rationale added from msg 13</span><span class="age">current</span></div>
+    <div class="row"><span class="tag">v1</span><span class="ct">Created from msg 14</span><span class="age">12 d</span></div></div>
+   <div class="sec"><h3>Similar</h3>
+    <div class="row">${ty('D')}<span class="ct">Sync lidar and IMU via PTP · Fusion EKF tuning</span><span class="flag">0.93 duplicate?</span></div></div>
+   <div class="btns"><button class="btn p">New chat with this</button><button class="btn">Attach to…</button><button class="btn">Promote</button></div>
+  </aside>`;
+}
+
+function inspTarget(){
+  return `<aside class="insp">
+   <div class="ih"><div><h2>Fusion EKF tuning</h2><div class="sub mono">claude-opus-5-5 · effort medium</div></div><span class="st">${sdot()}active</span></div>
+   <div><div class="lbl"><span>Context</span><span><b>64.9k</b> sent + <b>0.5k</b> pending / 1,000k</span></div><div class="gauge"><i style="width:6.49%"></i><i class="p" style="width:1.2%"></i></div>
+   <div class="sub" style="margin-top:6px">Last turn: 61.2k read from cache · 3.7k new</div></div>
+   <div class="sec"><h3>Pending · sent with your next message</h3>
+    ${COMP.time.map(c=>`<div class="row">${ty(c[0])}<span class="ct">${esc(c[1])}</span>${c[1].startsWith('Use PTP')?'<span class="flag">duplicate?</span>':''}<span class="tk">${c[2]}</span></div>`).join('')}</div>
+   <div class="sec"><h3>Attached earlier · 5</h3>
+    <div class="row">${ty('D')}<span class="ct">Publish PointCloud2 at 10 Hz</span><span class="flag r">superseded here</span></div>
+    <div class="row">${ty('A')}<span class="ct">packet_parser.cpp</span><span class="tk">612</span></div>
+    <div class="row" style="color:var(--dim)"><i class="car r"></i>3 more from IMU noise model</div></div>
+   <div class="sec"><h3>Own components · 9<span class="seg"><button class="on">Topic</button><button>Type</button></span></h3>
+    <div class="gt"><i class="car r"></i>Process noise<small>4</small></div><div class="gt"><i class="car r"></i>Time sync<small>2</small></div><div class="gt"><i class="car r"></i>Lidar rate<small>1</small></div><div class="gt"><i class="car r"></i>Logging<small>2</small></div></div>
+  </aside>`;
+}
+
+function inspCluster(){
+  return `<aside class="insp">
+   <div class="sub">Topic cluster · label generated from its components</div>
+   <div class="ih"><h2>Time synchronization</h2></div>
+   <div class="stat"><div><b>3</b><span>chats</span></div><div><b>36</b><span>components</span></div><div><b>2</b><span>duplicates?</span></div></div>
+   <div class="sec"><h3>Most-cited components</h3>
+    <div class="row">${ty('D')}<span class="ct">Use PTP hardware timestamps</span><span class="tk">3 chats</span></div>
+    <div class="row">${ty('C')}<span class="ct">≤ 1 ms lidar–IMU skew</span><span class="tk">3 chats</span></div>
+    <div class="row">${ty('D')}<span class="ct">Use a PTP-capable switch as boundary clock</span><span class="tk">1 chat</span></div>
+    <div class="row">${ty('Q')}<span class="ct">Which grandmaster: switch or GPS clock?</span><span class="tk">1 chat</span></div></div>
+   <div class="sec"><h3>Possible duplicates</h3>
+    <div class="ev"><div class="sub"><span>Decision · cosine 0.93</span><span class="lnk">Consolidate</span></div>Use PTP hardware timestamps ≈ Sync lidar and IMU via PTP</div>
+    <div class="ev" style="margin-top:6px"><div class="sub"><span>Fact · cosine 0.91</span><span class="lnk">Consolidate</span></div>NTP measured 4–8 ms skew ≈ NTP offset 5 ms under load</div></div>
+   <div class="btns"><button class="btn p">Distill to notes</button><button class="btn">New chat from cluster</button></div>
+  </aside>`;
+}
+
+function openLoops(){
+  const G=[['Lidar driver bring-up',[['Q','Does the NIC support hardware timestamping?','12 d'],['T','Re-run extrinsic calibration after bracket swap','9 d']]],
+   ['MPC controller design',[['Q','Horizon 20 vs 30 steps at 50 Hz?','15 d']]],
+   ['PTP time sync',[['Q','Which grandmaster: switch or GPS-disciplined clock?','6 d']]],
+   ['Fusion EKF tuning',[['Q','Estimate time offset as an EKF state?','2 d'],['T','Log innovation statistics on a 1 h drive','2 d']]],
+   ['Downsampling policy',[['T','Benchmark Parquet row-group sizes','1 d']]]];
+  return `<aside class="insp" style="gap:12px">
+   <div class="ih"><div><h2>Open loops</h2><div class="sub">Questions and tasks not yet resolved, across all chats · oldest first</div></div><span class="cnt" style="margin-left:auto;margin-top:3px">7</span></div>
+   <div class="seg" style="align-self:flex-start"><button class="on">By chat</button><button>By topic</button><button>Oldest</button></div>
+   ${G.map(([c,items])=>`<div class="olg"><div class="gl">${esc(c)}<small>${items.length}</small></div>${items.map(i=>`<div class="oli">${ty(i[0])}<span class="ct">${esc(i[1])}</span><span class="age">${i[2]}</span><span class="lnk">Source</span></div>`).join('')}</div>`).join('')}
+   <div class="sub" style="margin-top:auto">Resolved automatically when a later message answers them: extraction emits <span class="mono">resolve</span> with the answering message as evidence.</div>
+  </aside>`;
+}
+
+// ---------- transcript panes ----------
+function transcriptSource(){
+  return `<section class="tr">
+   <div class="trh"><span class="crumb">Transcript ›</span><b>Lidar driver bring-up</b><span class="sub" style="margin-left:auto">msgs 12–15 of 41</span></div>
+   <div class="msgs">
+    <div class="msg u"><div class="who"><b>You</b>msg 12</div><div class="bd">Lidar and IMU timestamps drift apart by several ms. The EKF needs ≤ 1 ms skew. Keep NTP or move to PTP?</div></div>
+    <div class="msg"><div class="who"><b>Assistant</b>msg 13</div><div class="bd"><p>NTP on a busy LAN often drifts by milliseconds, which matches the 4–8 ms you measured. <mark>PTP (IEEE 1588) with hardware timestamping typically holds well under 1 ms</mark>, as long as the NIC timestamps packets in hardware.</p><p>I'd use PTP on the lidar's interface and fall back to software timestamps only if the NIC can't do it.</p></div></div>
+    <div class="msg u"><div class="who"><b>You</b>msg 14</div><div class="bd">OK, <mark>go with PTP hardware timestamps</mark>. How do I check the NIC?</div></div>
+    <div class="msg"><div class="who"><b>Assistant</b>msg 15</div><div class="bd">Run <code>ethtool -T eth1</code>. You want <code>hardware-transmit</code>, <code>hardware-receive</code> and <code>hardware-raw-clock</code> in the capabilities list.</div></div>
+   </div></section>`;
+}
+
+function transcriptTarget(){
+  return `<section class="tr" style="border-left:0">
+   <div class="trh"><span class="crumb">Canvas ›</span><b>Fusion EKF tuning</b><span class="sub mono" style="margin-left:auto">claude-opus-5-5 · medium</span></div>
+   <div class="msgs">
+    <div class="att">Attached 2 components from Lidar driver bring-up · sent 5 d ago
+     <div class="chips" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${chip(['D','Publish PointCloud2 at 10 Hz',88])}${chip(['A','packet_parser.cpp',612])}</div></div>
+    <div class="msg u"><div class="who"><b>You</b>msg 21</div><div class="bd">The EKF update is lagging. Should the lidar run faster than 10 Hz?</div></div>
+    <div class="msg"><div class="who"><b>Assistant</b>msg 22</div><div class="bd">Yes. At 10 Hz the correction step waits up to 100 ms for the next scan. Run the lidar at 20 Hz and keep the IMU prediction at 200 Hz; this replaces the 10 Hz decision attached from Lidar driver bring-up.</div></div>
+    <div class="msg u"><div class="who"><b>You</b>msg 23</div><div class="bd">Gyro bias random walk: can I take Q straight from the Allan deviation plot?</div></div>
+    <div class="msg"><div class="who"><b>Assistant</b>msg 24</div><div class="bd">Mostly. Read the rate random walk from the +1/2 slope region, convert it to a continuous-time spectral density, then discretize for your 200 Hz step. Start 2–5× higher: the plot came from a static bench, not a vibrating vehicle.</div></div>
+   </div>
+   <div class="comp">
+    <div class="tray"><div class="th">4 pending attachments · sent with your next message<small>+499 tok · 1 possible duplicate</small></div>
+     <div class="chips">${COMP.time.map(c=>`<div class="chip">${ty(c[0])}<span class="ct">${esc(c[1])}</span><span class="tk">${c[2]}</span><span class="x">×</span></div>`).join('')}</div></div>
+    <div class="input">Given the PTP decision, do we still need the time offset as an EKF state?</div>
+    <div class="ctl"><span>Pending context goes in front of your text as one block</span><span class="sp"></span><button class="btn p">Send</button></div>
+   </div>
+   <div class="toast">Attached 4 components to Fusion EKF tuning <b>Undo</b></div>
+  </section>`;
+}
+
+// ---------- dialogs ----------
+function picker(){
+  const cb=(on,c,flag='')=>`<div class="cb ${on?'on':''}"><i class="box ${on?'on':''}"></i>${ty(c[0])}<span class="ct">${esc(c[1])}</span>${flag}<span class="tk">${c[2]}</span></div>`;
+  return `<div class="ov"><div class="dlg">
+   <div class="dh"><h2>Merge “PTP time sync” into “Fusion EKF tuning”</h2><div class="sub">Pick what to attach. It is sent with your next message in Fusion EKF tuning. PTP time sync stays where it is.</div></div>
+   <div class="db"><div class="dl">
+     <div class="gl">Grandmaster and network<small>3</small></div>
+     ${cb(1,['D','Use a PTP-capable switch as boundary clock',132])}${cb(1,['C','All sensors on one L2 segment',64])}${cb(1,['Q','Which grandmaster: switch or GPS-disciplined clock?',58])}
+     <div class="gl">Clock discipline<small>3</small></div>
+     ${cb(1,['F','ptp4l + phc2sys hold the system clock within 2 µs on the bench',104])}${cb(1,['A','ptp4l.conf',286])}${cb(0,['S','Summary: bench setup and results',180])}
+     <div class="gl">Already in the target<small>1</small></div>
+     ${cb(0,['D','Use PTP hardware timestamps',214],'<span class="flag">duplicate of pending</span>')}
+     <div class="sub" style="color:var(--rose)">Show 4 inactive · 1 unverified</div>
+   </div><div class="dr">
+     <div><div class="sub">Selected</div><div class="big2">5 components</div></div>
+     <div><div class="lbl"><span>Estimate (cached counts)</span><b>+644 tok</b></div><div class="lbl"><span>Exact (count_tokens)</span><b style="color:var(--rose)">+651 tok</b></div></div>
+     <div><div class="lbl"><span>Fusion EKF tuning</span><span>65.4k → <b>66.1k</b></span></div><div class="gauge"><i style="width:6.49%"></i><i class="p" style="width:1.2%"></i><i style="width:0.8%;background:#fff"></i></div><div class="sub" style="margin-top:6px">64.9k sent · 0.5k pending · 0.65k this merge · window 1,000k</div></div>
+     <div class="cb" style="padding:0"><i class="box"></i><span class="ct">Add a merge brief</span><span class="tk">≈ +350</span></div>
+     <div class="sub">A brief is a summary component that cites the components it summarizes.</div>
+   </div></div>
+   <div class="df"><button class="btn g">Cancel</button><button class="btn p">Attach 5 components</button></div>
+  </div></div>`;
+}
+
+function rebase(){
+  return `<div class="ov"><div class="dlg sm">
+   <div class="dh"><h2>Remove a component that was already sent?</h2><div class="sub">“Publish PointCloud2 at 10 Hz” (v1) was sent 5 days ago, so later replies already reflect it. Fusion EKF tuning won't be edited. A rebased chat starts from its current context without it.</div></div>
+   <div style="padding:14px 20px;border-top:1px solid var(--ln);display:flex;flex-direction:column;gap:12px">
+     <div><div class="lbl"><span>Fusion EKF tuning · stays as it is</span><b>65.4k tok</b></div><div class="gauge" style="height:10px"><i style="width:100%;background:var(--dusk)"></i></div></div>
+     <div><div class="lbl"><span>Rebased chat · starts with</span><b style="color:var(--rose)">3.9k tok</b></div><div class="gauge" style="height:10px"><i style="width:6%"></i></div></div>
+     <div class="cb on" style="padding:6px 0"><i class="box on"></i><span class="ct">4 attached components (1 removed)</span><span class="tk">0.9k</span></div>
+     <div class="cb on" style="padding:6px 0"><i class="box on"></i><span class="ct">9 components extracted from this chat</span><span class="tk">2.1k</span></div>
+     <div class="cb on" style="padding:6px 0"><i class="box on"></i><span class="ct">4 pending attachments</span><span class="tk">0.5k</span></div>
+     <div class="sub">Fusion EKF tuning keeps its place on the canvas and gets a “rebased into” badge. Nothing collapses.</div>
+   </div>
+   <div class="df"><button class="btn g">Cancel</button><button class="btn p">Create rebased chat</button></div>
+  </div></div>`;
+}
+
+// ---------- full pages ----------
+function triage(){
+  const R=[['n8','Solver choice: OSQP vs acados','dorm','14 d','19.7k',0,8],['n3','Timestamp jitter debug','dorm','12 d','22.1k',0,9],
+  ['n2','PTP time sync','','6 d','31.5k',1,11],['n9','Planner–controller interface','','6 d','21.3k',0,10],['n11','Telemetry schema','','6 d','27.3k',0,9],
+  ['n7','Obstacle cost terms','','5 d','40.2k',0,12],['n6','MPC controller design','','4 d','88.0k',1,23],['n1','Lidar driver bring-up','','3 d','48.2k',2,16],
+  ['n12','ROS 2 bag to Parquet','','3 d','15.8k',0,6],['n5','IMU noise model','','2 d','9.8k',0,5],['n10','Interface spec (rebased)','','2 d','14.6k',0,10],
+  ['n13','Downsampling policy','','1 d','11.2k',1,4],['n14','Fleet dashboard ideas','imp','1 d','7.4k',0,7],['n4','Fusion EKF tuning','','1 h','64.9k',2,15]];
+  const on=new Set(['n8','n3']);
+  return `<section class="page">
+   <div class="ph"><h1>Triage</h1><span class="sub">14 chats · sorted by last activity, oldest first</span><span class="sp" style="flex:1"></span><button class="chipf on">All</button><button class="chipf">Dormant</button><button class="chipf">Has open loops</button><button class="chipf">Over 50k tok</button></div>
+   <div class="bulk"><b>2 selected</b><span class="sub">Solver choice: OSQP vs acados, Timestamp jitter debug</span><span class="sp" style="flex:1"></span><button class="btn">Archive</button><button class="btn">Distill to notes</button><button class="btn p">Merge into new chat</button></div>
+   <table class="tbl"><thead><tr><th style="width:36px"></th><th>Chat</th><th>Status</th><th>Last activity</th><th>Tokens</th><th>Open loops</th><th>Components</th><th>Cluster</th></tr></thead><tbody>
+   ${R.map(r=>`<tr class="${on.has(r[0])?'on':''}"><td><i class="box ${on.has(r[0])?'on':''}"></i></td><td><span style="display:flex;align-items:center;gap:8px">${sdot(r[2])}${esc(r[1])}</span></td><td class="n">${r[2]==='dorm'?'dormant':r[2]==='imp'?'active · imported':'active'}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td><td>${r[5]?`<span class="ol">${r[5]}</span>`:'<span class="n" style="color:var(--dim)">–</span>'}</td><td class="n">${r[6]}</td><td class="n">${['n1','n2','n3','n4','n5'].includes(r[0])?'Sensor fusion':['n6','n7','n8','n9','n10'].includes(r[0])?'Motion planning':'Fleet telemetry'}</td></tr>`).join('')}
+   </tbody></table></section>`;
+}
+
+function library(){
+  const notes=[['Time sync: PTP with hardware timestamps','Time synchronization · v3 · cites 3',1],['EKF process noise from Allan deviation','State estimation · v1 · cites 2'],['MPC horizon and solver','Control · v2 · cites 4'],['Telemetry storage: Parquet layout','Data pipeline · v1 · cites 2']];
+  return `<section class="lib">
+   <div class="nl"><div class="ph" style="justify-content:space-between"><h1>Library</h1><span class="sub">4 notes</span></div>
+    ${notes.map(n=>`<div class="ni ${n[2]?'on':''}"><b>${esc(n[0])}</b><span class="sub">${esc(n[1])}</span></div>`).join('')}
+    <div class="sub" style="margin-top:auto">Drag a component, group or chat here to promote it.</div></div>
+   <div class="nv"><div class="sub">Note · v3 · edited 2 d ago</div><h1>Time sync: PTP with hardware timestamps</h1>
+    <ul><li>Sync lidar and IMU clocks with PTP (IEEE 1588) using NIC hardware timestamps.<sup>1</sup></li>
+    <li>The EKF needs ≤ 1 ms lidar–IMU skew; NTP measured 4–8 ms on target.<sup>1 2</sup></li>
+    <li>Use a PTP-capable switch as boundary clock; keep all sensors on one L2 segment.<sup>3</sup></li>
+    <li>Open: confirm NIC support with <code>ethtool -T</code>.</li></ul>
+    <div class="sub" style="margin-top:8px">Chats that attached this note keep the version they attached. Editing creates v4.</div></div>
+   <div class="src"><div class="gl">Sources · each cites a component version</div>
+    <div class="sci"><span class="n">1</span><div><b>Use PTP hardware timestamps</b> <span class="tag">v2</span><div class="sub">Lidar driver bring-up · msgs 13–14</div></div></div>
+    <div class="sci"><span class="n">2</span><div><b>≤ 1 ms lidar–IMU skew</b> <span class="tag">v1</span><div class="sub">Lidar driver bring-up · msg 12</div></div></div>
+    <div class="sci"><span class="n">3</span><div><b>Use a PTP-capable switch as boundary clock</b> <span class="tag">v1</span><div class="sub">PTP time sync · msg 5</div></div></div>
+    <div class="gl" style="margin-top:4px">Export to ~/notes/robotics</div>
+    <pre class="fm">---
+id: n_01JF8QK2
+version: 3
+topic: Time synchronization
+sources:
+  - Lidar driver bring-up, msgs 12–14
+  - PTP time sync, msg 5
+---
+# Time sync: PTP with hardware timestamps</pre>
+    <button class="btn p" style="align-self:flex-start">Export Markdown</button></div>
+  </section>`;
+}
+
+// ---------- states ----------
+const V = {
+  overview: ()=> top('lineage') + `<div class="main">${canvasOverview()}${inspWorkspace()}</div>`,
+  expanded: ()=> top('lineage') + `<div class="main">${canvasFocus()}${inspChat()}</div>`,
+  component:()=> top('lineage') + `<div class="main three">${canvasFocus({tx:-20,s:0.9})}${transcriptSource()}${inspComponent()}</div>`,
+  drag:     ()=> top('lineage') + `<div class="main">${canvasFocus({drag:1,tgt:'n4'})}${inspChat()}</div>`,
+  pending:  ()=> top('lineage') + `<div class="main">${transcriptTarget()}${inspTarget()}</div>`,
+  picker:   ()=> top('lineage') + `<div class="main">${canvasFocus({tgt:'n4'})}${inspChat()}</div>` + picker(),
+  rebase:   ()=> top('lineage') + `<div class="main">${transcriptTarget().replace(/<div class="toast">[\s\S]*?<\/div>/,'')}${inspTarget()}</div>` + rebase(),
+  openloops:()=> top('lineage') + `<div class="main wide">${canvasOverview({hl:['n1','n2','n4','n6','n13']})}${openLoops()}</div>`,
+  topic:    ()=> top('topic') + `<div class="main">${canvasTopic()}${inspCluster()}</div>`,
+  triage:   ()=> top('lineage') + `<div class="main full">${triage()}</div>`,
+  library:  ()=> top('lineage') + `<div class="main full">${library()}</div>`,
+};
+document.getElementById('app').innerHTML = `<div class="app">${(V[S]||V.overview)()}</div>`;
+}
+</script>
+</body>
+</html>
