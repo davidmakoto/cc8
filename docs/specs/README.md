@@ -32,7 +32,7 @@ Checking the ideas turned up points that alter scope:
 | B5 | Klipper tuning | Applies only if the printer runs Klipper. |
 | C3 | Publishable study | INT8 can be slower than FP16 on Orin, and generic latency-versus-accuracy is well covered. The novelty has to come from the error analysis. |
 | C4 | Splats as sim assets | Splats have no collision geometry. A separate mesh is required. |
-| E1 | One sensor shows imported pollution | One indoor sensor cannot separate intake from cooking. It needs an outdoor reference. |
+| E1 | One sensor shows imported pollution | One indoor sensor cannot separate intake from cooking. It needs an outdoor reference. The SPS30 is also only good to ±10 µg/m³. |
 | E2 | Camera finds where heat enters | It shows surface temperature, not flux, and cannot see sunlight entering through glass. |
 | E4 | Refractometer measures tea | Tea is around 0.25% dissolved solids; a ±0.15% instrument is useless there. Drying and weighing is better and cheaper. |
 | F5 | Black-Scholes, then backtest | SPY options are American-style, so plain Black-Scholes does not apply. SPX is European. |

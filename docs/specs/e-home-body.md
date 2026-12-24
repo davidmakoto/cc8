@@ -10,7 +10,7 @@
 - **Best:** a second SPS30 in the intake stream. Both have the same address, so use a second bus or node.
 - **Cheaper:** a public outdoor PM2.5 feed from the nearest station, plus a logged intake on/off state.
 
-**Wiring:** SPS30 VDD to **5 V**, GND, SDA, SCL, and **SEL to GND before power-up** (otherwise it starts in UART mode). Pull-ups to 3.3 V, never 5 V. Keep the bus at 100 kHz and the wires short.
+**Wiring:** SPS30 VDD to **5 V**, GND, SDA, SCL, and **SEL to GND before power-up** (otherwise it starts in UART mode). Pull-ups to 3.3 V, never 5 V. Keep the bus at 100 kHz. The datasheet recommends UART for cables over 20 cm.
 
 ```yaml
 # air-node.yaml. Checked with `esphome config`, ESPHome 2026.12.2
@@ -50,17 +50,21 @@ sensor:
       name: "Air Humidity"
 ```
 
-**Intake rule [proposed]**, on 10 min averages:
+**Accuracy limit:** the [datasheet](https://cdn.sparkfun.com/assets/4/e/e/f/8/Sensirion_PM_Sensors_Datasheet_SPS30.pdf) gives ±10 µg/m³ for PM2.5 between 0 and 100 µg/m³. One sensor therefore cannot support a threshold like 15 µg/m³. Correct for the side-by-side offset below, and leave a wide gap between the open and filter thresholds.
+
+**Intake rule [proposed]**, on 10 min averages, offset-corrected:
 
 | CO₂ | Outdoor PM2.5 | Action |
 |---|---|---|
 | > 1000 ppm | < 15 µg/m³ | open |
-| > 1000 ppm | ≥ 15 µg/m³ | open through a filter, or run a purifier |
+| > 1000 ppm | 15 to 35 µg/m³ | within sensor error: follow the nearest reference station |
+| > 1000 ppm | > 35 µg/m³ | open through a filter, or run a purifier |
 | < 800 ppm | any | close |
 | 800 to 1000 ppm | any | hold the current state |
 
 **Checks**
 - Run both SPS30s side by side for 24 h and record the offset before separating them.
+- Leave the SPS30 powered. Its weekly 10 s fan cleaning runs on a timer that resets at power-off, and readings freeze while it cleans.
 - Optical sensors over-read in high humidity. Flag data above 80% RH.
 - SCD41 automatic self-calibration assumes regular exposure to fresh air (about 400 ppm). ESPHome leaves it on by default; disable it and calibrate manually if the room never airs out.
 
@@ -137,24 +141,28 @@ sensor:
 
 **Goal:** wild crows operate a feeder voluntarily, with data on each training stage.
 
-**Start from the existing project** at thecrowbox.com. A 2026 community v3 reports an ESP32-C3 with deep sleep and 3D-printed parts ([forum](https://groups.google.com/g/crowboxkit/c/GKJp0eMe7A8)). The site's FAQ says there is no official GitHub repository. I could not open the site from here, so stage details below are general shaping practice, not its published protocol.
+**Build the official v3** from [thecrowbox.com](https://thecrowbox.com/). It is open source, with assembly videos, camera plugins and configurable training stages. The home page says under USD 100; the FAQ says 200 to 300+, probably for the older version (inferred). Do not design your own box first.
 
-**Stages** (advance on behaviour, not on a calendar)
+**Stages** (names are the project's; advance on behaviour, not on a calendar)
 
 | Stage | Machine does | Advance when [proposed] |
 |---|---|---|
-| 0 | No machine. Food at a fixed place and time. | crows arrive on 5 of 7 days |
-| 1 | Box present, food always open | they feed from it on 5 of 7 days |
-| 2 | Hatch opens when a crow lands | landings continue despite the motion |
-| 3 | Tokens lie on the tray; moving one into the slot releases food | 10 self-triggered rewards in a day |
-| 4 | Food only for a deposited token | open-ended |
+| 0, added here | No machine. Food at a fixed place and time. | crows arrive on 5 of 7 days |
+| 1 Discovery and free feeding | Food always available | they feed from it on 5 of 7 days |
+| 2 Food on landing | A landing opens the food | landings continue despite the motion |
+| 3 Food on deposit, coins provided | Training coins are supplied; a deposit pays | 10 self-triggered rewards in a day |
+| 4 Food on coin deposit | Birds must find coins themselves | open-ended |
 
-**Hardware:** ESP32-class controller, hatch servo, landing and slot sensors, camera, weatherproof box, battery. Log every event with timestamp and image.
+**Expectation:** the project reports success with **captive** crows and presents wild corvids as the open experiment. Its FAQ says training can take a very long time.
+
+**Tokens:** the sensor needs flat, round, conductive metal, such as coins or washers. Other items need a new sensor.
+
+**Add-ons worth your time:** a camera, and a log of every event with timestamp and image.
 
 **Welfare and law**
 - Never enclose a bird. US federal law protects crows from capture and possession without a permit; offering food is generally allowed, but city, park and lease rules vary. **Check yours before stage 0.**
 - Unsalted food only. Small portions, cleaned often, taken in at night to avoid rats. Stop if you see sick birds.
 - Limit hatch force so it cannot trap a beak or foot, and make it fail open.
-- No small, sharp or battery-containing tokens.
+- No sharp-edged tokens, and none small enough to swallow.
 
 **Acceptance:** a stage 2 week with at least 95% of landings logged and no injuries. Reaching stage 4 is the birds' choice, not a project failure.
